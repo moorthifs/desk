@@ -141,12 +141,12 @@ label.l{display:block;font-size:12px;color:var(--grey-2);margin:10px 0 4px}
     <div class="logo">MFS</div>
     <h1>MFS Desk</h1>
     <p>WhatsApp leads · Moorthi Financial Services</p>
-    <label class="l" for="email">Email</label>
-    <input class="field" id="email" type="email" autocomplete="username" required>
+    <label class="l" for="email">Task Desk username</label>
+    <input class="field" id="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. mfsfathima" required>
     <label class="l" for="pw">Password</label>
     <input class="field" id="pw" type="password" autocomplete="current-password" required>
     <button class="btn pri" type="submit" id="loginBtn">Log in</button>
-    <button class="link" type="button" id="forgot">Forgot password?</button>
+    <button class="link" type="button" id="forgot">First time here? Set your password</button>
     <div class="err" id="loginErr" role="alert"></div>
   </form>
 </section>
@@ -254,10 +254,14 @@ function realApi(cfg) {
   return {
     demo: false,
     async session() { const { data } = await sb.auth.getSession(); uid = data.session?.user?.id ?? null; return uid; },
-    async login(email, pw) { const { data, error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; uid = data.user.id; },
-    async forgot(email) {
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
-      if (error) throw error;
+    async login(user, pw) { const { data, error } = await sb.auth.signInWithPassword({ email: toEmail(user), password: pw }); if (error) throw error; uid = data.user.id; },
+    async enroll(user, pw) {
+      const r = await fetch(`${cfg.SUPABASE_URL}/functions/v1/${cfg.AGENT_FUNCTION}?desk=enroll`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: user.trim().toLowerCase(), password: pw }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Something went wrong");
     },
     async logout() { await sb.auth.signOut(); },
     async me() { return must(await sb.from("wa_staff").select("*").eq("user_id", uid).maybeSingle()); },
@@ -327,7 +331,7 @@ function demoApi() {
   return {
     demo: true,
     async session() { return null; },
-    async login() {}, async forgot() {}, async logout() { location.reload(); },
+    async login() {}, async enroll() {}, async logout() { location.reload(); },
     async me() { return me; },
     setMe(id) { me = staff.find((s) => s.user_id === id); },
     async staff() { return staff; },
@@ -346,6 +350,8 @@ function demoApi() {
 
 /* ================= APP ================= */
 const cfg = window.DESK_CONFIG || {};
+// Staff log in with their MFS Task Desk username; it maps to a private login address on our domain.
+function toEmail(u) { u = String(u).trim().toLowerCase(); return u.includes("@") ? u : `${u}@${cfg.STAFF_EMAIL_DOMAIN || "desk.uploadtds.com"}`; }
 const demo = new URLSearchParams(location.search).has("demo") || !cfg.SUPABASE_URL;
 const api = demo ? demoApi() : realApi(cfg);
 const S = { me: null, staff: [], leads: [], tab: "new", q: "", staffId: "", open: null };
@@ -362,14 +368,16 @@ function showLogin() { $("#appView").classList.add("hidden"); $("#loginView").cl
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault(); $("#loginErr").textContent = ""; $("#loginBtn").disabled = true;
   try { await api.login($("#email").value.trim(), $("#pw").value); await startApp(); }
-  catch (err) { $("#loginErr").textContent = err.message === "Invalid login credentials" ? "Wrong email or password" : err.message; }
+  catch (err) { $("#loginErr").textContent = err.message === "Invalid login credentials" ? "Wrong username or password. First time? Tap “Set your password”." : err.message; }
   finally { $("#loginBtn").disabled = false; }
 });
 $("#forgot").addEventListener("click", async () => {
-  const email = $("#email").value.trim();
-  if (!email) { $("#loginErr").textContent = "Type your email first"; return; }
-  try { await api.forgot(email); $("#loginErr").textContent = ""; toast("Password reset link sent to " + email); }
+  const user = $("#email").value.trim(), pw = $("#pw").value;
+  if (!user || !pw) { $("#loginErr").textContent = "Type your Task Desk username and the password you want, then tap this again"; return; }
+  $("#loginErr").textContent = ""; $("#forgot").disabled = true;
+  try { await api.enroll(user, pw); await api.login(user, pw); toast("Password set. Welcome!"); await startApp(); }
   catch (err) { $("#loginErr").textContent = err.message; }
+  finally { $("#forgot").disabled = false; }
 });
 $("#logout").addEventListener("click", async () => { await api.logout(); location.reload(); });
 
