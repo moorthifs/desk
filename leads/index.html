@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#262626">
+<title>MFS Desk · WhatsApp Leads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#EA6A0C; --orange-soft:#FFF1E6; --orange-line:#FBD3B4;
+  --ink:#1F1F1F; --grey:#262626; --grey-2:#5B5B5B; --grey-3:#8A8A8A;
+  --line:#E7E5E2; --bg:#F6F5F3; --card:#FFFFFF;
+  --green:#15803D; --green-soft:#E8F5EC; --red:#B91C1C; --red-soft:#FDECEC;
+  --blue:#1D4ED8; --blue-soft:#EAF0FE; --amber:#A16207; --amber-soft:#FEF6E0;
+  --r:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,"Noto Sans Tamil",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.hidden{display:none!important}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--grey);color:#fff;padding:12px 16px calc(12px);display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--orange);display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.5px}
+.brand b{display:block;font-size:15px;font-weight:600}
+.brand span{font-size:12px;color:#BDBDBD}
+.top .sp{flex:1}
+.who{font-size:13px;color:#DADADA;text-align:right}
+.who button{background:none;border:0;color:#FFB27A;font-size:12px;padding:0}
+
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:24px;font-weight:700;letter-spacing:-.5px}
+.stat span{font-size:12px;color:var(--grey-2)}
+.stat.hot b{color:var(--orange)}
+
+/* tabs + filters */
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;color:var(--grey-2)}
+.tab[aria-selected=true]{background:var(--grey);border-color:var(--grey);color:#fff}
+.tab i{font-style:normal;margin-left:6px;font-size:12px;opacity:.75}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+.filters input,.filters select{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px}
+.filters select{flex:0 0 auto;max-width:44%}
+
+/* lead cards */
+.list{display:grid;gap:10px}
+@media(min-width:760px){.list{grid-template-columns:1fr 1fr}}
+.lead{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;border:1px solid transparent;text-align:left;width:100%;display:block}
+.lead:hover{border-color:var(--orange-line)}
+.lead .row1{display:flex;align-items:baseline;gap:8px}
+.lead .nm{font-weight:600;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead .age{font-size:12px;color:var(--grey-3);flex:none}
+.lead .svc{margin:2px 0 8px;color:var(--grey-2);font-size:14px}
+.lead .sum{font-size:13px;color:var(--grey-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--grey-2)}
+.tag.new{background:var(--orange-soft);color:var(--orange)}
+.tag.contacted{background:var(--blue-soft);color:var(--blue)}
+.tag.follow_up{background:var(--amber-soft);color:var(--amber)}
+.tag.won{background:var(--green-soft);color:var(--green)}
+.tag.lost{background:var(--red-soft);color:var(--red)}
+.tag.urgent{background:var(--red-soft);color:var(--red)}
+.tag.due{background:var(--amber-soft);color:var(--amber)}
+.empty{text-align:center;color:var(--grey-3);padding:48px 16px;background:var(--card);border-radius:var(--r)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;z-index:31;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dhead{background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.dhead h2{margin:0;font-size:18px;font-weight:700}
+.dhead p{margin:2px 0 0;color:var(--grey-2);font-size:13px}
+.x{margin-left:auto;border:0;background:var(--bg);width:34px;height:34px;border-radius:50%;font-size:18px;flex:none}
+.dbody{overflow-y:auto;padding:14px 16px 40px;flex:1}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.dark{background:var(--grey);border-color:var(--grey);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.sec{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.sec h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--grey-3);font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--grey-3)}
+.kv dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--orange-soft);border-color:var(--orange);color:var(--orange)}
+textarea,.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;resize:vertical}
+label.l{display:block;font-size:12px;color:var(--grey-2);margin:10px 0 4px}
+.timeline{display:grid;gap:10px}
+.note{border-left:3px solid var(--orange-line);padding:2px 0 2px 10px;font-size:14px}
+.note small{display:block;color:var(--grey-3);font-size:12px}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto;padding:4px 2px}
+.bub{max-width:85%;padding:8px 11px;border-radius:12px;font-size:14px;white-space:pre-wrap;word-wrap:break-word}
+.bub small{display:block;font-size:11px;color:var(--grey-3);margin-top:3px}
+.bub.customer{background:var(--bg);align-self:flex-start;border-top-left-radius:4px}
+.bub.agent{background:var(--orange-soft);align-self:flex-end;border-top-right-radius:4px}
+.bub.staff{background:var(--green-soft);align-self:flex-end;border-top-right-radius:4px}
+.docs{display:grid;gap:8px}
+.doc{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;text-align:left;width:100%}
+.doc .ic{width:34px;height:34px;border-radius:8px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.doc span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.botrow{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:10px}
+.switch{position:relative;width:44px;height:26px;border-radius:999px;background:#CFCFCF;border:0;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-checked=true]{background:var(--green)}
+.switch[aria-checked=true]::after{transform:translateX(18px)}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#2b2b2b 0,#1c1c1c 60%)}
+.lcard{background:var(--card);border-radius:18px;padding:28px 24px;width:min(380px,100%)}
+.lcard .logo{width:44px;height:44px;font-size:15px;margin-bottom:14px;color:#fff}
+.lcard h1{margin:0 0 4px;font-size:22px}
+.lcard p{margin:0 0 18px;color:var(--grey-2);font-size:14px}
+.lcard .btn{width:100%;margin-top:14px;padding:12px}
+.lcard .link{background:none;border:0;color:var(--orange);font-size:13px;padding:10px 0 0;font-weight:500}
+.err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+.demo-bar{background:var(--amber-soft);color:var(--amber);font-size:13px;text-align:center;padding:7px 12px}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--grey);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;z-index:50;max-width:92vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="login hidden" id="loginView">
+  <form class="lcard" id="loginForm">
+    <div class="logo">MFS</div>
+    <h1>MFS Desk</h1>
+    <p>WhatsApp leads · Moorthi Financial Services</p>
+    <label class="l" for="email">Email</label>
+    <input class="field" id="email" type="email" autocomplete="username" required>
+    <label class="l" for="pw">Password</label>
+    <input class="field" id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn pri" type="submit" id="loginBtn">Log in</button>
+    <button class="link" type="button" id="forgot">Forgot password?</button>
+    <div class="err" id="loginErr" role="alert"></div>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="appView" class="hidden">
+  <div class="demo-bar hidden" id="demoBar">Demo mode · sample leads, nothing is saved</div>
+  <header class="top">
+    <div class="logo">MFS</div>
+    <div class="brand"><b>MFS Desk</b><span>WhatsApp leads</span></div>
+    <div class="sp"></div>
+    <div class="who"><div id="meName"></div><button id="logout">Log out</button></div>
+  </header>
+
+  <main class="wrap">
+    <div class="stats">
+      <div class="stat hot"><b id="sNew">0</b><span>New, not yet called</span></div>
+      <div class="stat"><b id="sDue">0</b><span>Follow-ups due</span></div>
+      <div class="stat"><b id="sWon">0</b><span>Won this month</span></div>
+    </div>
+
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-tab="new" aria-selected="true">New<i id="cNew"></i></button>
+      <button class="tab" role="tab" data-tab="due" aria-selected="false">Follow-up today<i id="cDue"></i></button>
+      <button class="tab" role="tab" data-tab="docs" aria-selected="false">📎 Documents in<i id="cDocs"></i></button>
+      <button class="tab" role="tab" data-tab="open" aria-selected="false">All open<i id="cOpen"></i></button>
+      <button class="tab" role="tab" data-tab="closed" aria-selected="false">Closed<i id="cClosed"></i></button>
+    </div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search name, phone, service">
+      <select id="staffFilter" class="hidden" aria-label="Staff"></select>
+    </div>
+    <div class="list" id="list"></div>
+  </main>
+</div>
+
+<!-- DRAWER -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dhead">
+    <div><h2 id="dName"></h2><p id="dSub"></p></div>
+    <button class="x" id="dClose" aria-label="Close">×</button>
+  </div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const todayISO = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); // India date
+const addDays = (n) => new Date(Date.now() + 5.5 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
+const OPEN = ["new", "contacted", "follow_up"];
+const STATUS = { new: "New", contacted: "Contacted", follow_up: "Follow-up", won: "Won", lost: "Lost" };
+const OUTCOMES = [
+  { k: "interested", t: "Interested", status: "contacted" },
+  { k: "call_back", t: "Call back later", status: "follow_up", date: 1 },
+  { k: "not_reachable", t: "Not reachable", status: "follow_up", date: 1 },
+  { k: "not_interested", t: "Not interested", status: "lost" },
+  { k: "converted", t: "Converted ✓", status: "won" },
+  { k: "note", t: "Just a note" },
+];
+const OUTCOME_TEXT = { ...Object.fromEntries(OUTCOMES.map((o) => [o.k, o.t])), called: "📞 Called" };
+const dur = (s) => (s == null ? "" : s <= 0 ? " · not connected" : s < 60 ? ` · ${s}s` : ` · ${Math.floor(s / 60)}m ${s % 60}s`);
+const noteLabel = (n) => n.outcome === "called" && n.direction === "missed" ? "📵 Missed call from customer"
+  : n.outcome === "called" && n.direction === "incoming" ? "📲 Customer called" : (OUTCOME_TEXT[n.outcome] ?? n.outcome);
+const CALL_WITHIN_MIN = 30;
+const minsSince = (iso) => Math.round((Date.now() - new Date(iso)) / 6e4);
+const lateCall = (l) => OPEN.includes(l.status) && l.assigned_at && !l.first_called_at && minsSince(l.assigned_at) > CALL_WITHIN_MIN;
+const hasDocs = (l) => OPEN.includes(l.status) && !!l.docs_received_at;
+
+function toast(t) {
+  const el = $("#toast"); el.textContent = t; el.classList.add("on");
+  clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2600);
+}
+function ago(iso) {
+  const m = Math.round((Date.now() - new Date(iso)) / 6e4);
+  if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+  const h = Math.round(m / 60); if (h < 24) return h + " h ago";
+  const d = Math.round(h / 24); return d === 1 ? "yesterday" : d + " days ago";
+}
+function when(iso) {
+  return new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+const fmtPhone = (p) => (p?.startsWith("91") && p.length === 12 ? `+91 ${p.slice(2, 7)} ${p.slice(7)}` : "+" + p);
+
+/* ================= DATA: real (Supabase) ================= */
+function realApi(cfg) {
+  const sb = supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  let uid = null;
+  const fn = async (action, body) => {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(`${cfg.SUPABASE_URL}/functions/v1/${cfg.AGENT_FUNCTION}?desk=${action}`, {
+      method: "POST", headers: { Authorization: `Bearer ${session?.access_token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Something went wrong");
+  };
+  const must = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  return {
+    demo: false,
+    async session() { const { data } = await sb.auth.getSession(); uid = data.session?.user?.id ?? null; return uid; },
+    async login(email, pw) { const { data, error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; uid = data.user.id; },
+    async forgot(email) {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
+      if (error) throw error;
+    },
+    async logout() { await sb.auth.signOut(); },
+    async me() { return must(await sb.from("wa_staff").select("*").eq("user_id", uid).maybeSingle()); },
+    async staff() { return must(await sb.from("wa_staff").select("user_id,name,role,active").eq("active", true).order("name")); },
+    async leads() { return must(await sb.from("wa_leads").select("*").order("created_at", { ascending: false }).limit(500)); },
+    async detail(lead) {
+      const [msgs, notes, docs, convo] = await Promise.all([
+        sb.from("wa_messages").select("role,body,media_type,created_at").eq("phone", lead.phone).order("created_at").limit(200),
+        sb.from("wa_lead_notes").select("*").eq("lead_id", lead.id).order("created_at", { ascending: false }),
+        sb.from("wa_documents").select("*").eq("phone", lead.phone).order("created_at", { ascending: false }),
+        sb.from("wa_conversations").select("status").eq("phone", lead.phone).maybeSingle(),
+      ]);
+      return { msgs: must(msgs), notes: must(notes), docs: must(docs), bot: must(convo)?.status !== "human" };
+    },
+    async saveFeedback(lead, outcome, note, patch) {
+      must(await sb.from("wa_lead_notes").insert({ lead_id: lead.id, staff_id: uid, outcome, note }));
+      if (Object.keys(patch).length) must(await sb.from("wa_leads").update(patch).eq("id", lead.id));
+    },
+    async update(lead, patch) { must(await sb.from("wa_leads").update(patch).eq("id", lead.id)); },
+    async logCall(lead) { must(await sb.from("wa_lead_notes").insert({ lead_id: lead.id, staff_id: uid, outcome: "called" })); },
+    assign: (lead, staffId) => fn("assign", { lead_id: lead.id, staff_id: staffId }),
+    reply: (lead, text) => fn("reply", { lead_id: lead.id, text }),
+    bot: (lead, on) => fn("bot", { lead_id: lead.id, on }),
+    async docUrl(doc) { const { data, error } = await sb.storage.from("wa-docs").createSignedUrl(doc.path, 300); if (error) throw error; return data.signedUrl; },
+    live(cb) { sb.channel("desk-leads").on("postgres_changes", { event: "*", schema: "public", table: "wa_leads" }, cb).subscribe(); },
+  };
+}
+
+/* ================= DATA: demo (no Supabase) ================= */
+function demoApi() {
+  const h = (x) => new Date(Date.now() - x * 3600e3).toISOString();
+  const staff = [
+    { user_id: "u1", name: "Moorthi sir", role: "owner", active: true },
+    { user_id: "u2", name: "Priya", role: "staff", active: true },
+    { user_id: "u3", name: "Karthik", role: "staff", active: true },
+  ];
+  const leads = [
+    { id: 1, phone: "919843211234", name: "Ravi Kumar", service: "New PAN card", branch: "Gingee", urgency: "this week", summary: "Needs new PAN for bank account. Sent PAN form photo.", status: "new", assigned_to: "u2", assigned_at: h(0.7), next_follow_up: null, docs_received_at: h(0.29), ad_headline: "PAN card in 48 hours – Gingee", created_at: h(0.75) },
+    { id: 2, phone: "919787654321", name: "Selvi", service: "PAN correction", branch: "Thiruvannamalai", urgency: "today", summary: "Name spelling wrong on PAN, needs correction for passport.", status: "new", assigned_to: "u3", assigned_at: h(0.1), next_follow_up: null, reminders_sent: 0, ad_headline: "PAN correction – fast", created_at: h(0.12) },
+    { id: 3, phone: "919500112233", name: "Murugan Traders", service: "GST return filing (GSTR-1 / 3B)", branch: "Online", urgency: "this week", summary: "Monthly filer, 3 months pending.", status: "follow_up", assigned_to: "u2", assigned_at: h(26), first_called_at: h(25.8), next_follow_up: todayISO(), reminders_sent: 1, created_at: h(26) },
+    { id: 4, phone: "919444556677", name: "Lakshmi", service: "Health insurance (Star Health)", branch: "Gingee", urgency: "later", summary: "Family of 4, ages 42, 38, 14, 10. Wants quote.", status: "contacted", assigned_to: "u3", assigned_at: h(30), first_called_at: h(29.7), next_follow_up: addDays(2), created_at: h(30) },
+    { id: 5, phone: "919600778899", name: "Arun", service: "Digital signature (DSC)", branch: "Online", urgency: "today", summary: "Needs Class 3 DSC for tender.", status: "won", assigned_to: "u2", next_follow_up: null, created_at: h(50) },
+    { id: 6, phone: "919360445566", name: "Sankar", service: "Udyam (MSME) registration", branch: "Thiruvannamalai", urgency: "later", summary: "Just asking price.", status: "lost", assigned_to: "u3", next_follow_up: null, created_at: h(80) },
+  ];
+  const msgs = {
+    919843211234: [
+      { role: "customer", body: "PAN card apply pannanum, evvalavu?", created_at: h(0.76) },
+      { role: "agent", body: "வணக்கம் 🙏 புதிய PAN card கட்டணம் *₹300* (அரசுக் கட்டணம் உட்பட).\nதேவையானவை: Aadhaar, photo, கையொப்பம்.\nஉங்கள் பெயர் சொல்லுங்கள் sir?", created_at: h(0.75) },
+      { role: "agent", body: "[Brochure sent: MFS-PAN-TAN-TDS-Services.pdf]", created_at: h(0.749) },
+      { role: "customer", body: "Ravi Kumar. Gingee", created_at: h(0.7) },
+      { role: "customer", body: "[Customer sent a document: Aadhaar.pdf]", media_type: "document", created_at: h(0.29) },
+      { role: "agent", body: "நன்றி Ravi Kumar sir! Aadhaar கிடைத்தது 👍 ஒரு passport size photo-வும் அனுப்புங்கள்.", created_at: h(0.28) },
+    ],
+    919787654321: [
+      { role: "customer", body: "PAN-la en peyar thappa irukku, correct panna mudiyuma?", created_at: h(0.12) },
+      { role: "agent", body: "முடியும் madam 🙏 PAN correction கட்டணம் *₹300*. பழைய PAN copy, Aadhaar, photo அனுப்புங்கள். எங்கள் staff விரைவில் call செய்வார்.", created_at: h(0.11) },
+      { role: "agent", body: "[Brochure sent: MFS-PAN-TAN-TDS-Services.pdf]", created_at: h(0.109) },
+    ],
+  };
+  const notes = [
+    { id: 1, lead_id: 3, staff_id: "u2", outcome: "call_back", note: "Busy in shop, call after 6 pm today.", call_seconds: 95, direction: "outgoing", created_at: h(20) },
+    { id: 2, lead_id: 5, staff_id: "u2", outcome: "converted", note: "Paid ₹3,999, DSC issued.", created_at: h(40) },
+  ];
+  const docs = { 919843211234: [{ id: 1, path: "x", file_name: "Aadhaar.pdf", mime_type: "application/pdf", created_at: h(0.29) }] };
+  const bots = {};
+  let me = staff[0];
+  return {
+    demo: true,
+    async session() { return null; },
+    async login() {}, async forgot() {}, async logout() { location.reload(); },
+    async me() { return me; },
+    setMe(id) { me = staff.find((s) => s.user_id === id); },
+    async staff() { return staff; },
+    async leads() { return leads.filter((l) => me.role === "owner" || l.assigned_to === me.user_id); },
+    async detail(l) { return { msgs: msgs[l.phone] ?? [], notes: notes.filter((n) => n.lead_id === l.id).sort((a, b) => b.created_at.localeCompare(a.created_at)), docs: docs[l.phone] ?? [], bot: bots[l.phone] ?? true }; },
+    async saveFeedback(l, outcome, note, patch) { const now = new Date().toISOString(); notes.push({ id: Date.now(), lead_id: l.id, staff_id: me.user_id, outcome, note, created_at: now }); if (outcome !== "note") { l.first_called_at ??= now; l.last_called_at = now; } Object.assign(l, patch); },
+    async update(l, patch) { Object.assign(l, patch); },
+    async logCall(l) { const now = new Date().toISOString(); notes.push({ id: Date.now(), lead_id: l.id, staff_id: me.user_id, outcome: "called", note: null, created_at: now }); l.first_called_at ??= now; l.last_called_at = now; if (l.status === "new") l.status = "contacted"; },
+    async assign(l, id) { l.assigned_to = id; },
+    async reply(l, text) { (msgs[l.phone] ??= []).push({ role: "staff", body: text + "\n— " + me.name, created_at: new Date().toISOString() }); bots[l.phone] = false; },
+    async bot(l, on) { bots[l.phone] = on; },
+    async docUrl() { throw new Error("Demo: documents open from Supabase Storage in the live desk"); },
+    live() {},
+  };
+}
+
+/* ================= APP ================= */
+const cfg = window.DESK_CONFIG || {};
+const demo = new URLSearchParams(location.search).has("demo") || !cfg.SUPABASE_URL;
+const api = demo ? demoApi() : realApi(cfg);
+const S = { me: null, staff: [], leads: [], tab: "new", q: "", staffId: "", open: null };
+const staffName = (id) => S.staff.find((s) => s.user_id === id)?.name ?? "";
+const isOwner = () => S.me?.role === "owner";
+
+async function boot() {
+  if (demo) return startApp();
+  if (await api.session()) return startApp();
+  showLogin();
+}
+function showLogin() { $("#appView").classList.add("hidden"); $("#loginView").classList.remove("hidden"); $("#email").focus(); }
+
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("#loginErr").textContent = ""; $("#loginBtn").disabled = true;
+  try { await api.login($("#email").value.trim(), $("#pw").value); await startApp(); }
+  catch (err) { $("#loginErr").textContent = err.message === "Invalid login credentials" ? "Wrong email or password" : err.message; }
+  finally { $("#loginBtn").disabled = false; }
+});
+$("#forgot").addEventListener("click", async () => {
+  const email = $("#email").value.trim();
+  if (!email) { $("#loginErr").textContent = "Type your email first"; return; }
+  try { await api.forgot(email); $("#loginErr").textContent = ""; toast("Password reset link sent to " + email); }
+  catch (err) { $("#loginErr").textContent = err.message; }
+});
+$("#logout").addEventListener("click", async () => { await api.logout(); location.reload(); });
+
+async function startApp() {
+  S.me = await api.me();
+  if (!S.me || S.me.active === false) {
+    $("#loginErr").textContent = "This login is not added as desk staff. Ask Moorthi sir to add you.";
+    await api.logout(); return showLogin();
+  }
+  S.staff = await api.staff();
+  $("#loginView").classList.add("hidden"); $("#appView").classList.remove("hidden");
+  $("#demoBar").classList.toggle("hidden", !demo);
+  renderMe();
+  await reload();
+  api.live(async (ev) => {
+    const isNew = ev.eventType === "INSERT";
+    await reload();
+    if (isNew) toast("🟠 New WhatsApp lead: " + (ev.new?.name || ev.new?.service || ""));
+  });
+  setInterval(reload, 120000); // safety refresh every 2 min
+}
+
+function renderMe() {
+  if (demo) {
+    $("#meName").innerHTML = `<select id="asWho" style="background:#333;color:#fff;border:0;border-radius:6px;padding:2px 4px">${S.staff.map((s) => `<option value="${s.user_id}" ${s.user_id === S.me.user_id ? "selected" : ""}>View as ${esc(s.name)}</option>`).join("")}</select>`;
+    $("#asWho").onchange = async (e) => { api.setMe(e.target.value); S.me = await api.me(); S.staffId = ""; renderMe(); closeDrawer(); reload(); };
+  } else $("#meName").textContent = S.me.name + (isOwner() ? " · Owner" : "");
+  const sf = $("#staffFilter");
+  sf.classList.toggle("hidden", !isOwner());
+  sf.innerHTML = `<option value="">Everyone</option><option value="none">Not assigned</option>` + S.staff.map((s) => `<option value="${s.user_id}">${esc(s.name)}</option>`).join("");
+  sf.value = S.staffId;
+}
+
+async function reload() {
+  try { S.leads = await api.leads(); } catch (e) { toast("Could not load leads: " + e.message); return; }
+  render();
+  if (S.open) { const l = S.leads.find((x) => x.id === S.open.id); if (l) S.open = l; }
+}
+
+const isDue = (l) => OPEN.includes(l.status) && l.next_follow_up && l.next_follow_up <= todayISO();
+function inTab(l) {
+  if (S.tab === "new") return l.status === "new";
+  if (S.tab === "due") return isDue(l);
+  if (S.tab === "docs") return hasDocs(l);
+  if (S.tab === "open") return OPEN.includes(l.status);
+  return !OPEN.includes(l.status);
+}
+function matches(l) {
+  if (S.staffId === "none" && l.assigned_to) return false;
+  if (S.staffId && S.staffId !== "none" && l.assigned_to !== S.staffId) return false;
+  if (!S.q) return true;
+  const q = S.q.toLowerCase();
+  return [l.name, l.phone, l.service, l.summary, l.branch].some((v) => String(v ?? "").toLowerCase().includes(q));
+}
+
+function render() {
+  const L = S.leads.filter(matches);
+  const month = todayISO().slice(0, 7);
+  $("#sNew").textContent = S.leads.filter((l) => l.status === "new").length;
+  $("#sDue").textContent = S.leads.filter(isDue).length;
+  $("#sWon").textContent = S.leads.filter((l) => l.status === "won" && (l.updated_at ?? l.created_at).slice(0, 7) === month).length;
+  const count = (t) => { const k = S.tab; S.tab = t; const n = L.filter(inTab).length; S.tab = k; return n || ""; };
+  $("#cNew").textContent = count("new"); $("#cDue").textContent = count("due");
+  $("#cDocs").textContent = count("docs"); $("#cOpen").textContent = count("open"); $("#cClosed").textContent = count("closed");
+
+  // follow-ups due first, then urgent, then newest
+  const rank = (l) => (lateCall(l) ? 0 : 1) * 100 + (isDue(l) ? 0 : 1) * 10 + (l.urgency === "today" ? 0 : 1);
+  const rows = L.filter(inTab).sort((a, b) => rank(a) - rank(b) || b.created_at.localeCompare(a.created_at));
+  const empty = { new: "No new leads. New WhatsApp enquiries appear here automatically.", due: "No follow-ups due today 🎉", docs: "No documents waiting.", open: "No open leads.", closed: "Nothing closed yet." };
+  $("#list").innerHTML = rows.length ? rows.map(card).join("") : `<div class="empty">${empty[S.tab]}</div>`;
+}
+
+function card(l) {
+  const tags = [`<span class="tag ${l.status}">${STATUS[l.status] ?? l.status}</span>`];
+  if (l.urgency === "today") tags.push(`<span class="tag urgent">Urgent</span>`);
+  if (lateCall(l)) tags.push(`<span class="tag urgent">⏰ Not called · ${minsSince(l.assigned_at)} min</span>`);
+  if (isDue(l)) tags.push(`<span class="tag due">Call today</span>`);
+  if (hasDocs(l)) tags.push(`<span class="tag won">📎 Documents in</span>`);
+  if (l.deadline) tags.push(`<span class="tag urgent">Deadline ${esc(l.deadline)}</span>`);
+  if (l.branch && l.branch !== "Unknown") tags.push(`<span class="tag">${esc(l.branch)}</span>`);
+  tags.push(`<span class="tag">${l.assigned_to ? "👤 " + esc(staffName(l.assigned_to)) : "Not assigned"}</span>`);
+  if (l.ad_headline) tags.push(`<span class="tag">📣 ${esc(l.ad_headline)}</span>`);
+  return `<button class="lead" data-id="${l.id}">
+    <div class="row1"><span class="nm">${esc(l.name || fmtPhone(l.phone))}</span><span class="age">${ago(l.created_at)}</span></div>
+    <div class="svc">${esc(l.service)}</div>
+    ${l.summary ? `<div class="sum">${esc(l.summary)}</div>` : ""}
+    <div class="tags">${tags.join("")}</div></button>`;
+}
+
+$("#tabs").addEventListener("click", (e) => {
+  const t = e.target.closest(".tab"); if (!t) return;
+  S.tab = t.dataset.tab;
+  document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", x === t));
+  render();
+});
+$("#q").addEventListener("input", (e) => { S.q = e.target.value.trim(); render(); });
+$("#staffFilter").addEventListener("change", (e) => { S.staffId = e.target.value; render(); });
+$("#list").addEventListener("click", (e) => { const c = e.target.closest(".lead"); if (c) openLead(S.leads.find((l) => l.id === Number(c.dataset.id))); });
+
+/* ---------- lead drawer ---------- */
+function closeDrawer() { S.open = null; $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); $("#drawer").setAttribute("aria-hidden", "true"); }
+$("#dClose").onclick = closeDrawer; $("#scrim").onclick = closeDrawer;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+async function openLead(l) {
+  S.open = l;
+  $("#dName").textContent = l.name || fmtPhone(l.phone);
+  $("#dSub").textContent = `${fmtPhone(l.phone)} · ${ago(l.created_at)}`;
+  $("#dBody").innerHTML = `<div class="empty">Loading…</div>`;
+  $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false");
+  let d;
+  try { d = await api.detail(l); } catch (e) { $("#dBody").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  if (S.open?.id !== l.id) return;
+  drawLead(l, d);
+}
+
+function drawLead(l, d) {
+  const canEdit = isOwner() || l.assigned_to === S.me.user_id;
+  const assign = isOwner() ? `<label class="l" for="assignSel">Assign to staff</label>
+      <select class="field" id="assignSel"><option value="">— Not assigned —</option>${S.staff.map((s) => `<option value="${s.user_id}" ${s.user_id === l.assigned_to ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select>` : "";
+
+  $("#dBody").innerHTML = `
+  <div class="actions">
+    <a class="btn pri" id="callBtn" href="tel:+${esc(l.phone)}">📞 Call</a>
+    <a class="btn dark" href="https://wa.me/${esc(l.phone)}" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+
+  <section class="sec">
+    <h3>Lead</h3>
+    <dl class="kv">
+      <dt>Service</dt><dd>${esc(l.service)}</dd>
+      <dt>Status</dt><dd><span class="tag ${l.status}">${STATUS[l.status]}</span></dd>
+      <dt>Branch</dt><dd>${esc(l.branch || "—")}</dd>
+      <dt>Urgency</dt><dd>${esc(l.urgency || "—")}${l.deadline ? ` · deadline <b>${esc(l.deadline)}</b>` : ""}</dd>
+      <dt>Follow-up</dt><dd>${esc(l.next_follow_up || "—")}</dd>
+      <dt>Assigned</dt><dd>${esc(staffName(l.assigned_to) || "Not assigned")}${l.assigned_at ? ` · ${when(l.assigned_at)}` : ""}</dd>
+      <dt>First call</dt><dd>${l.first_called_at ? `${when(l.first_called_at)}${l.assigned_at ? ` · after ${Math.max(0, Math.round((new Date(l.first_called_at) - new Date(l.assigned_at)) / 6e4))} min` : ""}` : (lateCall(l) ? `<b style="color:var(--red)">Not called · ${minsSince(l.assigned_at)} min</b>` : "Not yet")}</dd>
+      <dt>Documents</dt><dd>${l.docs_received_at ? "📎 Received " + when(l.docs_received_at) : `Waiting · ${l.reminders_sent ?? 0} reminder(s) sent`}</dd>
+      ${l.ad_headline ? `<dt>From ad</dt><dd>${esc(l.ad_headline)}</dd>` : ""}
+    </dl>
+    ${l.summary ? `<p style="margin:10px 0 0;font-size:14px;color:var(--grey-2)">${esc(l.summary)}</p>` : ""}
+    ${assign}
+  </section>
+
+  ${canEdit ? `<section class="sec" id="fb">
+    <h3>Telecalling feedback</h3>
+    <div class="chips" id="outcomes">${OUTCOMES.map((o) => `<button type="button" class="chip" data-k="${o.k}" aria-pressed="false">${o.t}</button>`).join("")}</div>
+    <textarea id="fbNote" rows="3" placeholder="What did the customer say? (Tamil or English)"></textarea>
+    <div id="fuWrap" class="hidden"><label class="l" for="fuDate">Next follow-up date</label><input class="field" type="date" id="fuDate" min="${todayISO()}"></div>
+    <button class="btn pri" id="fbSave" style="width:100%;margin-top:10px" disabled>Save feedback</button>
+  </section>` : ""}
+
+  <section class="sec">
+    <h3>Call history</h3>
+    <div class="timeline">${d.notes.length ? d.notes.map((n) => `<div class="note"><b>${esc(noteLabel(n))}</b>${esc(dur(n.call_seconds))}${n.note ? " — " + esc(n.note) : ""}<small>${esc(staffName(n.staff_id) || "Staff")} · ${when(n.created_at)}</small></div>`).join("") : `<div style="color:var(--grey-3);font-size:14px">No calls logged yet.</div>`}</div>
+  </section>
+
+  <section class="sec">
+    <h3>Documents (${d.docs.length})</h3>
+    <div class="docs">${d.docs.length ? d.docs.map((x, i) => `<button class="doc" data-i="${i}"><span class="ic">${esc((x.mime_type || "").includes("pdf") ? "PDF" : "IMG")}</span><span>${esc(x.file_name || x.caption || "Photo")}</span><small style="color:var(--grey-3)">${when(x.created_at)}</small></button>`).join("") : `<div style="color:var(--grey-3);font-size:14px">No documents yet. PAN, Aadhaar and PDFs the customer sends on WhatsApp appear here.</div>`}</div>
+  </section>
+
+  <section class="sec">
+    <h3>WhatsApp chat</h3>
+    <div class="chat" id="chat">${d.msgs.length ? d.msgs.map((m) => `<div class="bub ${m.role}">${esc(m.body)}<small>${m.role === "agent" ? "AI agent" : m.role === "staff" ? "Office" : "Customer"} · ${when(m.created_at)}</small></div>`).join("") : `<div style="color:var(--grey-3);font-size:14px">No messages.</div>`}</div>
+    ${canEdit ? `<textarea id="replyText" rows="2" placeholder="Reply on WhatsApp as the office…" style="margin-top:10px"></textarea>
+    <button class="btn dark" id="replyBtn" style="width:100%;margin-top:8px">Send WhatsApp reply</button>
+    <div class="botrow"><button class="switch" id="botSw" role="switch" aria-checked="${d.bot}" aria-label="AI agent replies"></button><span id="botLbl">${d.bot ? "AI agent is replying to this customer" : "AI agent paused — office is handling this chat"}</span></div>` : ""}
+  </section>`;
+
+  const chat = $("#chat"); chat.scrollTop = chat.scrollHeight;
+
+  // tapping Call records the call time (the phone dialer still opens)
+  $("#callBtn").addEventListener("click", async () => {
+    if (!canEdit) return;
+    try { await api.logCall(l); toast("Call time recorded · add feedback after the call"); await reload(); openLead(S.leads.find((x) => x.id === l.id) ?? l); }
+    catch (err) { toast(err.message); }
+  });
+
+  // assign
+  $("#assignSel")?.addEventListener("change", async (e) => {
+    const id = e.target.value; if (!id) return;
+    try { await api.assign(l, id); toast(`Assigned to ${staffName(id)} · WhatsApp alert sent`); await reload(); openLead(S.leads.find((x) => x.id === l.id) ?? l); }
+    catch (err) { toast(err.message); e.target.value = l.assigned_to ?? ""; }
+  });
+
+  // feedback
+  let picked = null;
+  $("#outcomes")?.addEventListener("click", (e) => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    picked = OUTCOMES.find((o) => o.k === c.dataset.k);
+    document.querySelectorAll("#outcomes .chip").forEach((x) => x.setAttribute("aria-pressed", x === c));
+    $("#fuWrap").classList.toggle("hidden", !picked.date);
+    if (picked.date && !$("#fuDate").value) $("#fuDate").value = addDays(picked.date);
+    $("#fbSave").disabled = false;
+  });
+  $("#fbSave")?.addEventListener("click", async () => {
+    if (!picked) return;
+    const note = $("#fbNote").value.trim();
+    if (picked.k === "note" && !note) { toast("Type the note first"); return; }
+    const patch = {};
+    if (picked.status) patch.status = picked.status;
+    if (picked.date) { if (!$("#fuDate").value) { toast("Pick the follow-up date"); return; } patch.next_follow_up = $("#fuDate").value; }
+    else if (picked.status) patch.next_follow_up = null;
+    $("#fbSave").disabled = true;
+    try { await api.saveFeedback(l, picked.k, note || null, patch); toast("Feedback saved"); await reload(); openLead(S.leads.find((x) => x.id === l.id) ?? l); }
+    catch (err) { toast(err.message); $("#fbSave").disabled = false; }
+  });
+
+  // reply
+  $("#replyBtn")?.addEventListener("click", async () => {
+    const t = $("#replyText").value.trim(); if (!t) return;
+    $("#replyBtn").disabled = true;
+    try { await api.reply(l, t); toast("Sent on WhatsApp · AI agent paused for this chat"); openLead(l); }
+    catch (err) { toast(err.message); $("#replyBtn").disabled = false; }
+  });
+  $("#botSw")?.addEventListener("click", async (e) => {
+    const on = e.currentTarget.getAttribute("aria-checked") !== "true";
+    try { await api.bot(l, on); e.currentTarget.setAttribute("aria-checked", on); $("#botLbl").textContent = on ? "AI agent is replying to this customer" : "AI agent paused — office is handling this chat"; }
+    catch (err) { toast(err.message); }
+  });
+
+  // documents
+  document.querySelectorAll(".doc").forEach((b) => b.addEventListener("click", async () => {
+    try { window.open(await api.docUrl(d.docs[Number(b.dataset.i)]), "_blank", "noopener"); } catch (err) { toast(err.message); }
+  }));
+}
+
+boot();
+</script>
+</body>
+</html>
